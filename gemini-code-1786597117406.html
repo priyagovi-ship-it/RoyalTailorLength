@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Royal Tailor's Length Adventure</title>
+  <!-- SheetJS Library for Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-royal: #2b1055;
+      --bg-panel: #3f1d74;
+      --gold: #ffd700;
+      --gold-dark: #c5a000;
+      --accent-red: #ff5252;
+      --accent-green: #2ecc71;
+      --accent-pink: #ff79c6;
+      --wood: #5c3210;
+      --text-light: #ffffff;
+      --font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka', cursive, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #4a2185 0%, #1a0836 100%);
+      color: var(--text-light);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+    }
+
+    /* Top Bar Controls */
+    .top-bar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 3px solid var(--gold);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-icon {
+      background: var(--gold);
+      color: #000;
+      border: 2px solid var(--gold-dark);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 var(--gold-dark);
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .btn-icon:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--gold-dark);
+    }
+
+    /* Mission Quick Switch Bar */
+    .mission-nav-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mission-nav {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 2px solid var(--gold);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-mission-nav:hover, .btn-mission-nav.active {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 3px 0 var(--gold-dark);
+    }
+
+    /* Main Container */
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      min-height: 650px;
+      margin: 15px auto;
+      background: var(--bg-panel);
+      border: 6px solid var(--gold);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Headers & Text */
+    h1 {
+      color: var(--gold);
+      margin: 5px 0 10px 0;
+      font-size: 2.2rem;
+      text-shadow: 3px 3px 0 #000;
+      letter-spacing: 1px;
+    }
+
+    p.subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: #f0e6ff;
+    }
+
+    /* Dialogue Box */
+    .dialogue-box {
+      background: #fff;
+      color: #222;
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 15px 20px;
+      margin: 15px 0;
+      max-width: 700px;
+      position: relative;
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+
+    .avatar {
+      font-size: 2.8rem;
+      background: var(--bg-royal);
+      border-radius: 50%;
+      padding: 10px;
+      border: 3px solid var(--gold);
+      animation: floatAvatar 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatAvatar {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--accent-green);
+      color: white;
+      font-size: 1.4rem;
+      font-weight: bold;
+      padding: 12px 28px;
+      border: 4px solid #1e8449;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #145a32;
+      margin-top: 15px;
+      transition: transform 0.1s;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      background: #27ae60;
+    }
+
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #145a32;
+    }
+
+    /* CUTE ANIMATED COVER CARDS */
+    .mission-cards {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 15px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: linear-gradient(160deg, #6c23b3 0%, #2f1252 100%);
+      border: 5px solid var(--gold);
+      border-radius: 24px;
+      padding: 18px 15px;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 15px 30px rgba(255, 215, 0, 0.4);
+    }
+
+    .card.locked {
+      opacity: 0.65;
+      filter: grayscale(0.8);
+      cursor: not-allowed;
+    }
+
+    .card.locked:hover {
+      transform: none;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    /* Cute Cartoon Illustrative Badges inside Cards */
+    .cartoon-illustration {
+      width: 120px;
+      height: 110px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      border: 2px dashed rgba(255, 215, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 10px 0;
+    }
+
+    .cartoon-illustration .char {
+      font-size: 3rem;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+
+    .cartoon-illustration .bounce-anim {
+      animation: cuteBounce 1.5s ease-in-out infinite alternate;
+    }
+
+    .cartoon-illustration .wiggle-anim {
+      animation: cuteWiggle 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes cuteBounce {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-10px) scale(1.08); }
+    }
+
+    @keyframes cuteWiggle {
+      0% { transform: rotate(-8deg); }
+      100% { transform: rotate(8deg); }
+    }
+
+    /* Cute Mini Animated Measuring Tape Illustration */
+    .mini-tape-graphic {
+      width: 80px;
+      height: 20px;
+      background: #ffe033;
+      border: 2px solid #d4ac0d;
+      border-radius: 6px;
+      position: absolute;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    .mini-tape-graphic::before {
+      content: '0 1 2 3 4';
+      font-size: 8px;
+      font-weight: bold;
+      color: #000;
+      letter-spacing: 2px;
+    }
+
+    /* Worktable Layout */
+    .worktable {
+      width: 100%;
+      max-width: 750px;
+      height: 280px;
+      background: linear-gradient(0deg, #3d2009 0%, #613612 100%);
+      border: 5px solid #291404;
+      border-radius: 16px;
+      position: relative;
+      margin: 15px 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 40px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+
+    .object-container {
+      position: absolute;
+      left: 100px;
+      top: 50px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ruler-container {
+      position: absolute;
+      left: 100px;
+      top: 130px;
+      cursor: default;
+      transition: transform 0.3s;
+    }
+
+    .ruler-draggable {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .ruler-draggable:active {
+      cursor: grabbing;
+    }
+
+    /* Floating Celebration Tape Animation */
+    .floating-tape-celebration {
+      animation: floatTape 1.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 15px var(--gold));
+    }
+
+    @keyframes floatTape {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      100% { transform: translateY(-18px) rotate(2deg); }
+    }
+
+    /* Sparkle Particle Animations */
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.8rem;
+      animation: flySparkle 1s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes flySparkle {
+      0% { opacity: 1; transform: scale(0.5) translate(0, 0); }
+      100% { opacity: 0; transform: scale(1.5) translate(var(--dx), var(--dy)); }
+    }
+
+    /* Progress Tracker */
+    .progress-dots {
+      display: flex;
+      gap: 12px;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    /* Order Form */
+    .order-form {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      background: #fff8dc;
+      color: #333;
+      border: 3px solid var(--wood);
+      border-radius: 10px;
+      padding: 10px;
+      width: 170px;
+      text-align: left;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .order-form h4 {
+      margin: 0 0 5px 0;
+      color: var(--wood);
+      border-bottom: 2px dashed var(--wood);
+      text-align: center;
+    }
+
+    /* Video Frame */
+    .royal-video-frame {
+      border: 6px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      width: 100%;
+      max-width: 680px;
+      margin: 10px auto;
+    }
+
+    .video-aspect {
+      height: 0;
+      padding-bottom: 56.25%;
+      position: relative;
+      width: 100%;
+    }
+
+    .video-aspect iframe, .video-aspect video {
+      border: 0;
+      height: 100%;
+      left: 0;
+      position: absolute;
+      top: 0;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .answer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      margin-top: 10px;
+    }
+
+    .answer-box input {
+      width: 70px;
+      height: 50px;
+      font-size: 1.8rem;
+      text-align: center;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: bold;
+    }
+
+    .math-formula {
+      font-size: 1.8rem;
+      background: rgba(0,0,0,0.3);
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .glow-zero {
+      animation: pulseGlow 1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { filter: drop-shadow(0 0 2px var(--gold)); }
+      to { filter: drop-shadow(0 0 12px var(--gold)); }
+    }
+
+    /* Collation Table Styles */
+    .collation-panel {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 15px 0;
+    }
+
+    .collation-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .select-class, .input-teacher {
+      font-size: 1.1rem;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      font-family: inherit;
+      font-weight: bold;
+      background: #fff;
+      color: #333;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      color: #222;
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 1rem;
+    }
+
+    .results-table th, .results-table td {
+      border: 1px solid #ddd;
+      padding: 10px 12px;
+      text-anchor: center;
+      text-align: center;
+    }
+
+    .results-table th {
+      background: var(--bg-royal);
+      color: var(--gold);
+      font-size: 1.05rem;
+    }
+
+    .results-table tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="btn-icon" onclick="goHome()">🏰 HOME</button>
+    
+    <!-- MISSION SWITCH BAR -->
+    <div class="mission-nav-bar">
+      <button class="btn-mission-nav" id="nav-m1" onclick="goToMission(1)">📜 Mission 1</button>
+      <button class="btn-mission-nav" id="nav-m2" onclick="goToMission(2)">📏 Mission 2</button>
+      <button class="btn-mission-nav" id="nav-m3" onclick="goToMission(3)">🐭 Mission 3</button>
+    </div>
+
+    <!-- COLLATION DASHBOARD BUTTON -->
+    <button class="btn-icon" onclick="openCollationProtected()">📊 Collation</button>
+    <button class="btn-icon" id="audio-toggle" onclick="toggleAudio()">🔊 Sound: ON</button>
+  </div>
+
+  <div class="app-container">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="screen active">
+      <h1>👑 THE ROYAL TAILOR'S LENGTH ADVENTURE</h1>
+      <p class="subtitle">Can you help the Royal Tailor complete his royal orders?</p>
+      
+      <!-- Student Name & Class Input Prompt -->
+      <div style="background: rgba(0,0,0,0.3); border: 2px solid var(--gold); border-radius: 16px; padding: 15px; margin-bottom: 15px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; align-items: center;">
+        <div>
+          <label style="font-weight: bold; color: var(--gold);">Student Name: </label>
+          <input type="text" id="student-name-input" placeholder="Enter Name" class="input-teacher" style="width: 160px; height: 38px;" />
+        </div>
+        <div>
+          <label style="font-weight: bold; color: var(--gold);">Select Class: </label>
+          <select id="student-class-select" class="select-class" style="height: 38px;">
+            <option value="1A">Class 1A</option>
+            <option value="1C">Class 1C</option>
+            <option value="1D">Class 1D</option>
+            <option value="1E">Class 1E</option>
+            <option value="1J">Class 1J</option>
+            <option value="1O">Class 1O</option>
+            <option value="1P">Class 1P</option>
+            <option value="1R">Class 1R</option>
+            <option value="1S">Class 1S</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="avatar">👴🏻</span>
+        <div>
+          <strong>Royal Tailor:</strong> "Welcome to my magical workshop! Select a mission door to begin!"
+        </div>
+      </div>
+
+      <!-- CUTE ANIMATED COVER CARDS -->
+      <div class="mission-cards">
+        
+        <!-- CARD MISSION 1 -->
+        <div class="card" id="card-m1" onclick="startMissionIntro(1)">
+          <div class="card-title">Mission 1</div>
+          <div class="cartoon-illustration">
+            <span class="char bounce-anim">👴🏻</span>
+            <span style="position: absolute; right: 10px; bottom: 10px; font-size: 1.8rem;">📜</span>
+          </div>
+          <p style="font-weight: bold; margin: 5px 0;">Read the Measurement</p>
+          <div id="stars-m1" style="color: var(--gold); font-weight: bold;">⭐ Mission 1</div>
+        </div>
+
+        <!-- CARD MISSION 2 -->
+        <div class="card locked" id="card-m2" onclick="startMissionIntro(2)">
+          <div class="card-title">Mission 2</div>
+          <div class="cartoon-illustration">
+            <span class="char wiggle-anim">🤴🏻</span>
+            <div class="mini-tape-graphic"></div>
+          </div>
+          <p style="font-weight: bold; margin: 5px 0;">Measure It!</p>
+          <div id="stars-m2" style="color: var(--gold); font-weight: bold;">🔒 Locked</div>
+        </div>
+
+        <!-- CARD MISSION 3 -->
+        <div class="card locked" id="card-m3" onclick="startMissionIntro(3)">
+          <div class="card-title">Mission 3</div>
+          <div class="cartoon-illustration">
+            <span class="char bounce-anim">🐭</span>
+            <span style="position: absolute; left: 10px; top: 10px; font-size: 1.5rem;">🧵</span>
+          </div>
+          <p style="font-weight: bold; margin: 5px 0;">The Chewed Tape</p>
+          <div id="stars-m3" style="color: var(--gold); font-weight: bold;">🔒 Locked</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MISSION INTRO INTRODUCTIONS (VIDEOS) -->
+    <div id="screen-intro" class="screen">
+      <h1 id="intro-title">Mission Introduction</h1>
+      
+      <div class="royal-video-frame">
+        <div class="video-aspect" id="video-container">
+          <iframe id="intro-iframe" src="" allow="autoplay; gyroscope;" allowfullscreen title="Intro Video"></iframe>
+        </div>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="avatar">🤴🏻</span>
+        <div id="intro-dialogue">
+          Prince: "Let's watch the intro and start measuring!"
+        </div>
+        <button class="btn-icon" id="speaker-intro-btn" onclick="toggleSpeech(document.getElementById('intro-dialogue').innerText, this)">🔊</button>
+      </div>
+
+      <button class="btn-primary" id="btn-start-game" onclick="launchMissionGame()">YES! LET'S MEASURE!</button>
+    </div>
+
+    <!-- MISSION GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+        <h2 id="game-mission-title" style="color: var(--gold); margin:0;">Mission 1</h2>
+        <div class="progress-dots" id="progress-dots">○ ○ ○ ○</div>
+      </div>
+
+      <div class="dialogue-box" style="width:100%; margin: 10px 0;">
+        <span class="avatar" id="game-avatar">🤴🏻</span>
+        <div id="game-dialogue" style="flex:1; text-align: left;">Instruction text...</div>
+        <button class="btn-icon" id="speaker-game-btn" onclick="toggleSpeech(document.getElementById('game-dialogue').innerText, this)">🔊</button>
+      </div>
+
+      <div class="worktable" id="worktable">
+        <div class="order-form" id="order-form" style="display: none;">
+          <h4>📜 ORDER FORM</h4>
+          <div id="order-items"></div>
+        </div>
+
+        <div class="object-container" id="object-container">
+          <svg id="object-svg" width="500" height="60"></svg>
+        </div>
+
+        <div class="ruler-container" id="ruler-container">
+          <svg id="ruler-svg" width="550" height="90"></svg>
+        </div>
+      </div>
+
+      <div class="answer-box" id="answer-controls"></div>
+    </div>
+
+    <!-- TEACHING DEMO SCREEN (MISSION 3) -->
+    <div id="screen-demo" class="screen">
+      <h1>🐭 How to Measure Without Zero!</h1>
+      <div class="dialogue-box">
+        <span class="avatar">🤴🏻</span>
+        <div>
+          Prince: "The cloth starts at 5 cm and ends at 9 cm. Subtract to find the length!"
+        </div>
+      </div>
+
+      <div class="worktable" style="align-items: center; justify-content: center;">
+        <div style="position: relative; width: 500px; height: 180px;">
+          <svg width="500" height="180" style="position: absolute; top: 10px; left: 0;">
+            <rect x="200" y="20" width="160" height="40" fill="#9b59b6" rx="6" stroke="#fff" stroke-width="2"/>
+            <text x="280" y="45" fill="#fff" font-weight="bold" font-size="16" text-anchor="middle">Royal Fabric</text>
+            
+            <g transform="translate(0, 70)">
+              <path d="M 160 0 L 500 0 L 500 65 L 160 65 Q 150 40 160 0 Z" fill="#ffe033" stroke="#d4ac0d" stroke-width="3"/>
+              <line x1="160" y1="4" x2="500" y2="4" stroke="#c09f0a" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="160" y1="61" x2="500" y2="61" stroke="#c09f0a" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+              <text x="200" y="48" font-weight="bold" font-size="18" fill="#000">5</text>
+              <line x1="200" y1="0" x2="200" y2="24" stroke="#000" stroke-width="3"/>
+              
+              <text x="360" y="48" font-weight="bold" font-size="18" fill="#000">9</text>
+              <line x1="360" y1="0" x2="360" y2="24" stroke="#000" stroke-width="3"/>
+
+              <circle cx="200" cy="10" r="8" fill="#e74c3c"/>
+              <text x="200" y="-5" fill="#e74c3c" font-size="14" font-weight="bold" text-anchor="middle">START (5)</text>
+
+              <circle cx="360" cy="10" r="8" fill="#2ecc71"/>
+              <text x="360" y="-5" fill="#2ecc71" font-size="14" font-weight="bold" text-anchor="middle">END (9)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="math-formula">
+        <span style="color: #2ecc71;">9</span> − <span style="color: #e74c3c;">5</span> = 
+        <span style="color: var(--gold); font-size: 2.5rem; font-weight: bold;">4 cm</span>
+      </div>
+
+      <button class="btn-primary" onclick="launchMission3Game()">I UNDERSTAND! LET'S START!</button>
+    </div>
+
+    <!-- SEPARATE PAGE AFTER MISSION 3 COMPLETION (EMBEDDED FINAL VIDEO) -->
+    <div id="screen-post-m3" class="screen">
+      <h1>🎉 MISSION 3 COMPLETE! 🎉</h1>
+      <p class="subtitle">Watch our grand royal victory video!</p>
+
+      <div class="royal-video-frame">
+        <div class="video-aspect">
+          <iframe allow="autoplay; gyroscope;" allowfullscreen height="100%" referrerpolicy="strict-origin" src="https://www.kapwing.com/e/6a7d3ed9effb1a49fd4dbdd8" style="border:0; height:100%; left:0; overflow:hidden; position:absolute; top:0; width:100%" title="Victory Celebration Video" width="100%"></iframe>
+        </div>
+      </div>
+
+      <div class="dialogue-box">
+        <span class="avatar">👴🏻</span>
+        <div>
+          <strong>Royal Tailor:</strong> "Sensational work! You helped us overcome the chewed tape and complete all the orders!"
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="showFinalCelebration()">👑 CLAIM YOUR ROYAL CERTIFICATE →</button>
+    </div>
+
+    <!-- FINAL CELEBRATION / CERTIFICATE PAGE -->
+    <div id="screen-celebration" class="screen">
+      <h1 style="font-size: 2.5rem; color: var(--gold);">🏆 ROYAL MEASUREMENT MASTER 🏆</h1>
+      <p style="font-size: 1.3rem;">This certifies that you can measure length in centimetres!</p>
+
+      <div style="background: #fff8dc; color: #333; border: 8px double var(--gold-dark); padding: 25px; border-radius: 20px; margin: 15px 0; max-width: 600px; box-shadow: 0 10px 20px rgba(0,0,0,0.5);">
+        <div style="font-size: 3rem;">👑📜✨</div>
+        <h2>CERTIFICATE OF EXCELLENCE</h2>
+        <p>Awarded for outstanding help in the Royal Workshop!</p>
+        <div style="font-size: 1.2rem; text-align: left; background: #fff; padding: 15px; border-radius: 12px; border: 2px solid var(--gold);">
+          <div>Mission 1: ⭐⭐⭐⭐ (Read Length)</div>
+          <div>Mission 2: ⭐⭐⭐⭐ (Start at 0 cm)</div>
+          <div>Mission 3: ⭐⭐⭐⭐ (Damaged Tape Subtraction)</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goHome()">PLAY AGAIN 🔄</button>
+    </div>
+
+    <!-- CLASS COLLATION DASHBOARD SCREEN -->
+    <div id="screen-collation" class="screen">
+      <h1>📊 CLASS RESULTS COLLATION</h1>
+      <p class="subtitle">Password Protected Teacher Portal</p>
+
+      <div class="collation-panel">
+        <div class="collation-controls">
+          <div>
+            <label style="font-weight: bold; color: var(--gold);">Select Class: </label>
+            <select id="collation-class-filter" class="select-class" onchange="renderCollationTable()">
+              <option value="ALL">All Classes</option>
+              <option value="1A">Class 1A</option>
+              <option value="1C">Class 1C</option>
+              <option value="1D">Class 1D</option>
+              <option value="1E">Class 1E</option>
+              <option value="1J">Class 1J</option>
+              <option value="1O">Class 1O</option>
+              <option value="1P">Class 1P</option>
+              <option value="1R">Class 1R</option>
+              <option value="1S">Class 1S</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" style="margin-top:0; padding: 8px 20px; font-size: 1.1rem;" onclick="exportResultsToExcel()">📥 Download Excel Sheet (.xlsx)</button>
+          <button class="btn-icon" onclick="clearResultsData()">🗑️ Reset Data</button>
+        </div>
+
+        <div style="max-height: 320px; overflow-y: auto; border-radius: 10px;">
+          <table class="results-table" id="collation-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Mission 1</th>
+                <th>Mission 2</th>
+                <th>Mission 3</th>
+                <th>Total Stars</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="collation-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goHome()">🏰 RETURN TO GAME</button>
+    </div>
+
+  </div>
+
+  <script>
+    /* ================= AUDIO SYNTHESIZER & SPEECH CONTROL ================= */
+    let audioEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let currentSpeechText = "";
+    let speechBtnElement = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audio-toggle').innerText = audioEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      if (!audioEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function playSound(type) {
+      if (!audioEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } else if (type === 'snap') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.setValueAtTime(140, now + 0.15);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'fanfare') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.15);
+        osc.frequency.setValueAtTime(783.99, now + 0.3);
+        osc.frequency.setValueAtTime(1046.50, now + 0.45);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      }
+    }
+
+    function toggleSpeech(text, btnEl) {
+      if (!audioEnabled || !('speechSynthesis' in window)) return;
+
+      const synth = window.speechSynthesis;
+
+      let cleanText = text.replace(/^(Prince|Royal Tailor|Hint):\s*/gi, '');
+      cleanText = cleanText.replace(/^[A-Za-z\s]+:\s*/, '');
+      cleanText = cleanText.replace(/^["'“]|["'”]$/g, '').trim();
+
+      if (synth.speaking && currentSpeechText === cleanText) {
+        if (synth.paused) {
+          synth.resume();
+          if (btnEl) btnEl.innerText = "⏸️ Pausing";
+        } else {
+          synth.pause();
+          if (btnEl) btnEl.innerText = "▶️ Resume";
+        }
+        return;
+      }
+
+      synth.cancel();
+      currentSpeechText = cleanText;
+      speechBtnElement = btnEl;
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = 0.9;
+
+      utterance.onstart = () => {
+        if (speechBtnElement) speechBtnElement.innerText = "🔊 Playing";
+      };
+      utterance.onend = () => {
+        if (speechBtnElement) speechBtnElement.innerText = "🔊";
+        currentSpeechText = "";
+      };
+      utterance.onerror = () => {
+        if (speechBtnElement) speechBtnElement.innerText = "🔊";
+        currentSpeechText = "";
+      };
+
+      synth.speak(utterance);
+    }
+
+    function speakCurrentDialogue() {
+      const btn = document.getElementById('speaker-game-btn');
+      toggleSpeech(document.getElementById('game-dialogue').innerText, btn);
+    }
+
+    /* ================= STATE & DATA ================= */
+    let currentMission = 1;
+    let currentQuestionIndex = 0;
+    let unlockedMissions = [1, 2, 3];
+    const TEACHER_PASSWORD = "royal123";
+
+    let studentResultsData = [
+      { name: "Lucas Tan", class: "1A", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-12" },
+      { name: "Emma Wong", class: "1A", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-12" },
+      { name: "Siddharth", class: "1C", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" },
+      { name: "Chloe Lim", class: "1D", m1: 4, m2: 3, m3: 4, total: 11, date: "2026-08-13" },
+      { name: "Ahmad", class: "1E", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" },
+      { name: "Hannah Lee", class: "1J", m1: 4, m2: 4, m3: 3, total: 11, date: "2026-08-13" },
+      { name: "Ethan Raj", class: "1O", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" },
+      { name: "Sofia Chen", class: "1P", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" },
+      { name: "Daniel Park", class: "1R", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" },
+      { name: "Maya Patel", class: "1S", m1: 4, m2: 4, m3: 4, total: 12, date: "2026-08-13" }
+    ];
+
+    const MISSION1_QUESTIONS = [
+      { name: 'Royal Ribbon', length: 4, color: '#e74c3c' },
+      { name: 'Blue Cloth', length: 6, color: '#3498db' },
+      { name: 'Golden Belt', length: 8, color: '#f1c40f' },
+      { name: 'Purple Sleeve', length: 10, color: '#9b59b6' }
+    ];
+
+    const MISSION2_QUESTIONS = [
+      { name: 'Royal Fabric 1', length: 5, initialOffset: -60, color: '#1abc9c' },
+      { name: 'Royal Fabric 2', length: 7, initialOffset: 70, color: '#e67e22' },
+      { name: 'Royal Fabric 3', length: 9, initialOffset: -90, color: '#34495e' },
+      { name: 'Royal Fabric 4', length: 6, initialOffset: 50, color: '#e84393' }
+    ];
+
+    const MISSION3_QUESTIONS = [
+      { start: 2, end: 7, length: 5, color: '#27ae60' },
+      { start: 4, end: 7, length: 3, color: '#8e44ad' },
+      { start: 5, end: 11, length: 6, color: '#d35400' },
+      { start: 3, end: 7, length: 4, color: '#2980b9' }
+    ];
+
+    /* ================= SCREEN & MISSION NAVIGATION ================= */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function updateNavHighlight(missionNum) {
+      document.querySelectorAll('.btn-mission-nav').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`nav-m${missionNum}`);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function goToMission(missionNum) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (!unlockedMissions.includes(missionNum)) unlockedMissions.push(missionNum);
+      updateNavHighlight(missionNum);
+      startMissionIntro(missionNum);
+    }
+
+    function goHome() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('.btn-mission-nav').forEach(btn => btn.classList.remove('active'));
+      updateHomeCards();
+      showScreen('screen-home');
+    }
+
+    function updateHomeCards() {
+      if (unlockedMissions.includes(2)) {
+        document.getElementById('card-m2').classList.remove('locked');
+        document.getElementById('stars-m2').innerText = '⭐ Mission 2';
+      }
+      if (unlockedMissions.includes(3)) {
+        document.getElementById('card-m3').classList.remove('locked');
+        document.getElementById('stars-m3').innerText = '⭐ Mission 3';
+      }
+    }
+
+    function startMissionIntro(missionNum) {
+      currentMission = missionNum;
+      updateNavHighlight(missionNum);
+      
+      const container = document.getElementById('video-container');
+      const dialogue = document.getElementById('intro-dialogue');
+      const title = document.getElementById('intro-title');
+      const btn = document.getElementById('speaker-intro-btn');
+
+      if (missionNum === 1) {
+        title.innerText = "Mission 1: Record the Royal Measurements";
+        container.innerHTML = `<iframe id="intro-iframe" src="https://www.kapwing.com/e/6a7c05e40e85c315a11f746e" allow="autoplay; gyroscope;" allowfullscreen title="Mission 1 Intro Video"></iframe>`;
+        dialogue.innerHTML = '<strong>Prince:</strong> "The Royal Tailor needs the measurements before he can start sewing! Can you help us record them?"';
+      } else if (missionNum === 2) {
+        title.innerText = "Mission 2: Help the Tailor Measure!";
+        container.innerHTML = `<iframe id="intro-iframe" src="https://www.kapwing.com/e/6a7d42f02f7245bad3af1ef9" allow="autoplay; gyroscope;" allowfullscreen title="Mission 2 Intro Video"></iframe>`;
+        dialogue.innerHTML = '<strong>Prince:</strong> "The Royal Tailor has even more orders! Remember — start measuring from ZERO!"';
+      } else if (missionNum === 3) {
+        title.innerText = "Mission 3: Oh No! The Rat Chewed the Tape!";
+        container.innerHTML = `<iframe id="intro-iframe" src="3rd video final.mp4" allow="autoplay; gyroscope;" allowfullscreen title="Mission 3 Intro Video"></iframe>`;
+        dialogue.innerHTML = '<strong>Prince:</strong> "Oh no! The measuring tape doesn\'t start at zero anymore! Don\'t worry! We can still find the length."';
+      }
+
+      showScreen('screen-intro');
+      toggleSpeech(dialogue.innerText, btn);
+    }
+
+    function launchMissionGame() {
+      if (currentMission === 3) {
+        showScreen('screen-demo');
+      } else {
+        currentQuestionIndex = 0;
+        setupQuestion();
+        showScreen('screen-game');
+      }
+    }
+
+    function launchMission3Game() {
+      currentQuestionIndex = 0;
+      setupQuestion();
+      showScreen('screen-game');
+    }
+
+    /* ================= SVG MEASURING TAPE GENERATOR ================= */
+    const SCALE = 40;
+    const RULER_ORIGIN_X = 100;
+
+    function renderRulerSVG(containerId, startCm = 0, totalCm = 12, isDamaged = false) {
+      const svg = document.getElementById(containerId);
+      svg.innerHTML = '';
+
+      const width = totalCm * SCALE + 60;
+      const height = 80;
+      svg.setAttribute('width', width);
+      svg.setAttribute('height', height);
+
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      let pathD = "";
+      
+      if (isDamaged) {
+        const damagedStartX = (startCm - 1) * SCALE;
+        pathD = `M ${damagedStartX + 20} 0 L ${width} 0 Q ${width + 10} 32.5 ${width} 65 L ${damagedStartX + 20} 65 Q ${damagedStartX + 10} 48 ${damagedStartX + 25} 32 Q ${damagedStartX + 5} 16 ${damagedStartX + 20} 0 Z`;
+      } else {
+        pathD = `M 0 0 L ${width} 0 Q ${width + 8} 32.5 ${width} 65 L 0 65 Q -8 32.5 0 0 Z`;
+      }
+
+      rect.setAttribute('d', pathD);
+      rect.setAttribute('fill', '#ffe033');
+      rect.setAttribute('stroke', '#d4ac0d');
+      rect.setAttribute('stroke-width', '3');
+      svg.appendChild(rect);
+
+      const stitchTop = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      stitchTop.setAttribute('x1', isDamaged ? (startCm - 1) * SCALE + 20 : 0);
+      stitchTop.setAttribute('y1', 4);
+      stitchTop.setAttribute('x2', width);
+      stitchTop.setAttribute('y2', 4);
+      stitchTop.setAttribute('stroke', '#c09f0a');
+      stitchTop.setAttribute('stroke-width', '1.5');
+      stitchTop.setAttribute('stroke-dasharray', '4 3');
+      svg.appendChild(stitchTop);
+
+      const stitchBottom = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      stitchBottom.setAttribute('x1', isDamaged ? (startCm - 1) * SCALE + 20 : 0);
+      stitchBottom.setAttribute('y1', 61);
+      stitchBottom.setAttribute('x2', width);
+      stitchBottom.setAttribute('y2', 61);
+      stitchBottom.setAttribute('stroke', '#c09f0a');
+      stitchBottom.setAttribute('stroke-width', '1.5');
+      stitchBottom.setAttribute('stroke-dasharray', '4 3');
+      svg.appendChild(stitchBottom);
+
+      if (!isDamaged) {
+        const brassCap = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        brassCap.setAttribute('x', 0);
+        brassCap.setAttribute('y', 0);
+        brassCap.setAttribute('width', 12);
+        brassCap.setAttribute('height', 65);
+        brassCap.setAttribute('fill', 'url(#brassGradient)');
+        brassCap.setAttribute('stroke', '#8a6d0b');
+        brassCap.setAttribute('stroke-width', '1.5');
+        brassCap.setAttribute('rx', '2');
+
+        const eyelet = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        eyelet.setAttribute('cx', 6);
+        eyelet.setAttribute('cy', 32.5);
+        eyelet.setAttribute('r', 3);
+        eyelet.setAttribute('fill', '#333');
+        eyelet.setAttribute('stroke', '#fff');
+        eyelet.setAttribute('stroke-width', '1');
+
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        const grad = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+        grad.setAttribute('id', 'brassGradient');
+        grad.setAttribute('x1', '0%');
+        grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '100%');
+        grad.setAttribute('y2', '0%');
+        grad.innerHTML = `<stop offset="0%" stop-color="#f1c40f"/><stop offset="50%" stop-color="#fff"/><stop offset="100%" stop-color="#b7950b"/>`;
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        svg.appendChild(brassCap);
+        svg.appendChild(eyelet);
+      } else {
+        const ratText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        ratText.setAttribute('x', (startCm - 1) * SCALE - 10);
+        ratText.setAttribute('y', 42);
+        ratText.setAttribute('font-size', '24');
+        ratText.textContent = "🐭";
+        svg.appendChild(ratText);
+      }
+
+      const firstTick = isDamaged ? startCm : 0;
+      for (let i = firstTick; i <= totalCm; i++) {
+        const x = i * SCALE;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute('x1', x);
+        line.setAttribute('y1', 0);
+        line.setAttribute('x2', x);
+        line.setAttribute('y2', 26);
+        line.setAttribute('stroke', '#000');
+        line.setAttribute('stroke-width', '2.5');
+        svg.appendChild(line);
+
+        if (i < totalCm) {
+          const halfLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          halfLine.setAttribute('x1', x + SCALE / 2);
+          halfLine.setAttribute('y1', 0);
+          halfLine.setAttribute('x2', x + SCALE / 2);
+          halfLine.setAttribute('y2', 16);
+          halfLine.setAttribute('stroke', '#000');
+          halfLine.setAttribute('stroke-width', '1.5');
+          svg.appendChild(halfLine);
+        }
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute('x', x);
+        text.setAttribute('y', 48);
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('font-size', '17');
+        text.setAttribute('fill', '#000');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('id', `ruler-num-${i}`);
+        text.textContent = i;
+        svg.appendChild(text);
+      }
+    }
+
+    function renderObjectSVG(containerId, lengthCm, color) {
+      const svg = document.getElementById(containerId);
+      svg.innerHTML = '';
+      
+      const width = lengthCm * SCALE;
+      svg.setAttribute('width', width + 20);
+      svg.setAttribute('height', 60);
+
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute('x', 0);
+      rect.setAttribute('y', 10);
+      rect.setAttribute('width', width);
+      rect.setAttribute('height', 40);
+      rect.setAttribute('fill', color);
+      rect.setAttribute('rx', '8');
+      rect.setAttribute('stroke', '#fff');
+      rect.setAttribute('stroke-width', '2');
+      svg.appendChild(rect);
+    }
+
+    /* ================= GAME QUESTIONS ENGINE ================= */
+    let hintStage = 0;
+
+    function updateProgressDots() {
+      let dots = '';
+      for (let i = 0; i < 4; i++) {
+        dots += (i < currentQuestionIndex) ? '⭐ ' : '○ ';
+      }
+      document.getElementById('progress-dots').innerText = dots;
+    }
+
+    function setupQuestion() {
+      updateProgressDots();
+      hintStage = 0;
+      
+      const dialogue = document.getElementById('game-dialogue');
+      const answerBox = document.getElementById('answer-controls');
+      const orderForm = document.getElementById('order-form');
+      
+      document.getElementById('game-mission-title').innerText = `Mission ${currentMission} - Question ${currentQuestionIndex + 1} of 4`;
+
+      const rulerContainer = document.getElementById('ruler-container');
+      rulerContainer.style.left = RULER_ORIGIN_X + 'px';
+      rulerContainer.classList.remove('ruler-draggable');
+      rulerContainer.classList.remove('floating-tape-celebration');
+
+      orderForm.style.display = 'none';
+
+      if (currentMission === 1) {
+        orderForm.style.display = 'block';
+        const q = MISSION1_QUESTIONS[currentQuestionIndex];
+        
+        renderObjectSVG('object-svg', q.length, q.color);
+        renderRulerSVG('ruler-svg', 0, 12, false);
+
+        dialogue.innerHTML = `<strong>Prince:</strong> "How long is the <strong>${q.name}</strong>?"`;
+        answerBox.innerHTML = `
+          <span>[</span>
+          <input type="number" id="user-input" autofocus />
+          <span>] cm</span>
+          <button class="btn-primary" style="margin-top:0; padding: 8px 20px;" onclick="checkAnswerM1()">SUBMIT</button>
+        `;
+      } 
+      else if (currentMission === 2) {
+        const q = MISSION2_QUESTIONS[currentQuestionIndex];
+
+        renderObjectSVG('object-svg', q.length, q.color);
+        renderRulerSVG('ruler-svg', 0, 12, false);
+
+        rulerContainer.style.left = (RULER_ORIGIN_X + q.initialOffset) + 'px';
+        rulerContainer.classList.add('ruler-draggable');
+
+        dialogue.innerHTML = `<strong>Prince:</strong> "Move the ruler. Put 0 at the start of the cloth."`;
+        answerBox.innerHTML = `<div style="font-size: 1.2rem; color: var(--gold); font-weight: bold;">👈 Drag tape to align 0 with the start!</div>`;
+
+        enableRulerDrag();
+      } 
+      else if (currentMission === 3) {
+        const q = MISSION3_QUESTIONS[currentQuestionIndex];
+
+        const objectContainer = document.getElementById('object-container');
+        objectContainer.style.left = (RULER_ORIGIN_X + q.start * SCALE) + 'px';
+
+        renderObjectSVG('object-svg', q.length, q.color);
+        renderRulerSVG('ruler-svg', q.start, 12, true);
+
+        dialogue.innerHTML = `<strong>Prince:</strong> "Type the numbers to subtract and find the length!"`;
+
+        answerBox.innerHTML = `
+          <div class="math-formula">
+            <input type="number" id="end-input" autofocus />
+            <span>−</span>
+            <input type="number" id="start-input" />
+            <span>=</span>
+            <input type="number" id="ans-input" />
+            <span>cm</span>
+            <button class="btn-primary" style="margin-top:0; padding: 8px 20px;" onclick="checkAnswerM3()">CHECK</button>
+          </div>
+        `;
+      }
+
+      speakCurrentDialogue();
+    }
+
+    /* ================= SPARKLES & FLOATING CELEBRATION ENGINE ================= */
+    function triggerQuestionCelebration(callback) {
+      playSound('correct');
+      const rulerContainer = document.getElementById('ruler-container');
+      rulerContainer.classList.add('floating-tape-celebration');
+
+      const worktable = document.getElementById('worktable');
+      const icons = ['✨', '⭐', '💫', '🌟'];
+
+      for (let i = 0; i < 15; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.innerText = icons[Math.floor(Math.random() * icons.length)];
+        
+        sparkle.style.left = (200 + Math.random() * 350) + 'px';
+        sparkle.style.top = (50 + Math.random() * 150) + 'px';
+
+        const dx = (Math.random() - 0.5) * 160 + 'px';
+        const dy = (Math.random() - 0.5) * 160 + 'px';
+        sparkle.style.setProperty('--dx', dx);
+        sparkle.style.setProperty('--dy', dy);
+
+        worktable.appendChild(sparkle);
+
+        setTimeout(() => sparkle.remove(), 1000);
+      }
+
+      setTimeout(() => {
+        rulerContainer.classList.remove('floating-tape-celebration');
+        if (callback) callback();
+      }, 1600);
+    }
+
+    /* ================= CHECK ANSWERS ================= */
+    function checkAnswerM1() {
+      const val = parseInt(document.getElementById('user-input').value);
+      const q = MISSION1_QUESTIONS[currentQuestionIndex];
+
+      if (val === q.length) {
+        document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Wonderful! It is ${q.length} cm long!"`;
+        document.getElementById('order-items').innerHTML += `<div>${q.name} — ${q.length} cm ✓</div>`;
+
+        triggerQuestionCelebration(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < 4) setupQuestion();
+          else completeMission(1);
+        });
+      } else {
+        playSound('wrong');
+        document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Look carefully. Start at 0 and see where the object ends."`;
+        speakCurrentDialogue();
+      }
+    }
+
+    function enableRulerDrag() {
+      const ruler = document.getElementById('ruler-container');
+      let isDragging = false;
+      let startX = 0;
+      let initialLeft = 0;
+
+      const onStart = (e) => {
+        isDragging = true;
+        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        initialLeft = ruler.offsetLeft;
+      };
+
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const currentX = e.touches ? e.touches[0].clientX : e.clientX;
+        ruler.style.left = (initialLeft + (currentX - startX)) + 'px';
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+
+        if (Math.abs(ruler.offsetLeft - RULER_ORIGIN_X) < 20) {
+          ruler.style.left = RULER_ORIGIN_X + 'px';
+          playSound('snap');
+
+          const zeroText = document.getElementById('ruler-num-0');
+          if (zeroText) zeroText.classList.add('glow-zero');
+
+          document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "✨ PERFECT! ZERO IS AT THE START! Now, how long is the cloth?"`;
+          
+          document.getElementById('answer-controls').innerHTML = `
+            <span>How long is it? [</span>
+            <input type="number" id="user-input" style="width:70px; height:45px;" />
+            <span>] cm</span>
+            <button class="btn-primary" style="margin-top:0; padding: 8px 20px;" onclick="checkAnswerM2()">SUBMIT</button>
+          `;
+          speakCurrentDialogue();
+        } else {
+          playSound('wrong');
+          document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Oops! We must start measuring from 0." ⬇ START HERE`;
+          speakCurrentDialogue();
+        }
+      };
+
+      ruler.onmousedown = onStart;
+      window.onmousemove = onMove;
+      window.onmouseup = onEnd;
+      ruler.ontouchstart = onStart;
+      window.ontouchmove = onMove;
+      window.ontouchend = onEnd;
+    }
+
+    function checkAnswerM2() {
+      const val = parseInt(document.getElementById('user-input').value);
+      const q = MISSION2_QUESTIONS[currentQuestionIndex];
+
+      if (val === q.length) {
+        document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Great measuring! It is ${q.length} cm!"`;
+
+        triggerQuestionCelebration(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < 4) setupQuestion();
+          else completeMission(2);
+        });
+      } else {
+        playSound('wrong');
+        document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Look at where the end of the cloth reaches on the measuring tape."`;
+        speakCurrentDialogue();
+      }
+    }
+
+    function checkAnswerM3() {
+      const userEnd = parseInt(document.getElementById('end-input').value);
+      const userStart = parseInt(document.getElementById('start-input').value);
+      const userAns = parseInt(document.getElementById('ans-input').value);
+      const q = MISSION3_QUESTIONS[currentQuestionIndex];
+
+      if (userEnd === q.end && userStart === q.start && userAns === q.length) {
+        document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Correct! ${q.end} − ${q.start} = ${q.length} cm!"`;
+
+        triggerQuestionCelebration(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < 4) setupQuestion();
+          else completeMission(3);
+        });
+      } else {
+        playSound('wrong');
+        hintStage++;
+        if (userEnd !== q.end) {
+          document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Look closely. What number does the cloth END at on the tape?"`;
+        } else if (userStart !== q.start) {
+          document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Look closely. What number does the cloth START at on the tape?"`;
+        } else {
+          document.getElementById('game-dialogue').innerHTML = `<strong>Prince:</strong> "Now subtract: ${q.end} − ${q.start} = ?"`;
+        }
+        speakCurrentDialogue();
+      }
+    }
+
+    function completeMission(missionNum) {
+      playSound('fanfare');
+      if (missionNum === 1) {
+        unlockedMissions.push(2);
+        document.getElementById('game-dialogue').innerHTML = `<strong>Royal Tailor:</strong> "🎉 ROYAL MEASUREMENTS RECORDED!"`;
+        setTimeout(() => goToMission(2), 2000);
+      } else if (missionNum === 2) {
+        unlockedMissions.push(3);
+        document.getElementById('game-dialogue').innerHTML = `<strong>Royal Tailor:</strong> "🏅 EXCELLENT MEASURING!"`;
+        setTimeout(() => goToMission(3), 2000);
+      } else if (missionNum === 3) {
+        saveCurrentStudentResult();
+        showScreen('screen-post-m3');
+      }
+    }
+
+    function saveCurrentStudentResult() {
+      const sName = document.getElementById('student-name-input').value.trim() || "Student";
+      const sClass = document.getElementById('student-class-select').value;
+      const dateStr = new Date().toISOString().split('T')[0];
+
+      studentResultsData.push({
+        name: sName,
+        class: sClass,
+        m1: 4,
+        m2: 4,
+        m3: 4,
+        total: 12,
+        date: dateStr
+      });
+    }
+
+    function showFinalCelebration() {
+      showScreen('screen-celebration');
+      launchConfetti();
+      playSound('fanfare');
+    }
+
+    /* ================= PASSWORD PROTECTED COLLATION ================= */
+    function openCollationProtected() {
+      const pwd = prompt("🔐 Enter Teacher Access Password:");
+      if (pwd === TEACHER_PASSWORD) {
+        renderCollationTable();
+        showScreen('screen-collation');
+      } else if (pwd !== null) {
+        alert("❌ Incorrect Password! Access Denied.");
+      }
+    }
+
+    function renderCollationTable() {
+      const filterClass = document.getElementById('collation-class-filter').value;
+      const tbody = document.getElementById('collation-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = filterClass === "ALL" 
+        ? studentResultsData 
+        : studentResultsData.filter(d => d.class === filterClass);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7">No results recorded for Class ${filterClass}.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(row => {
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${row.name}</strong></td>
+            <td>${row.class}</td>
+            <td>${row.m1} / 4 ⭐</td>
+            <td>${row.m2} / 4 ⭐</td>
+            <td>${row.m3} / 4 ⭐</td>
+            <td><strong>${row.total} / 12</strong></td>
+            <td>${row.date}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function exportResultsToExcel() {
+      const filterClass = document.getElementById('collation-class-filter').value;
+      const filtered = filterClass === "ALL" 
+        ? studentResultsData 
+        : studentResultsData.filter(d => d.class === filterClass);
+
+      if (filtered.length === 0) {
+        alert("No data available to export for this class!");
+        return;
+      }
+
+      const excelData = filtered.map(item => ({
+        "Student Name": item.name,
+        "Class": item.class,
+        "Mission 1 Score": item.m1,
+        "Mission 2 Score": item.m2,
+        "Mission 3 Score": item.m3,
+        "Total Stars": item.total,
+        "Completion Date": item.date
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(excelData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Class_${filterClass}`);
+
+      const fileName = `Royal_Tailor_Math_Results_Class_${filterClass}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+    }
+
+    function clearResultsData() {
+      if (confirm("Are you sure you want to reset all collated student results?")) {
+        studentResultsData = [];
+        renderCollationTable();
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const pieces = [];
+      const colors = ['#ffd700', '#2ecc71', '#e74c3c', '#3498db', '#9b59b6'];
+
+      for (let i = 0; i < 100; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: Math.random() * 3 + 2,
+          vx: Math.random() * 2 - 1
+        });
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        if (pieces.some(p => p.y < canvas.height)) {
+          requestAnimationFrame(render);
+        }
+      }
+      render();
+    }
+  </script>
+</body>
+</html>
